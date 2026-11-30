@@ -1,6 +1,6 @@
 {
   "repository": "prowk/mooncql",
-  "stable": "0.2.1",
+  "stable": "0.2.2",
   "api_baseline": "0.2.0",
   "versions": [
     {
@@ -42,7 +42,20 @@
         "mapping"
       ],
       "legacy_toolchain": true
+    },
+    {
+      "version": "0.2.2",
+      "commit": "3cde71a4f505692668a8b3abd37e150270d8652e",
+      "profile": "stable",
+      "packages": [
+        "client",
+        "protocol",
+        "types",
+        "codec",
+        "framing",
+        "routing",
+        "mapping"
+      ]
     }
-  ],
-  "pending": "0.2.2"
+  ]
 }
