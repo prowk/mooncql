@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum TimeoutPhase {
   Connecting
   WaitingSlot
@@ -8,7 +9,7 @@ pub(all) enum TimeoutPhase {
   WaitingPrepare
   WaitingConnection
   WaitingRetry
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend TimeoutPhase with Eq::{equal, not_equal}
@@ -17,12 +18,13 @@ pub extend TimeoutPhase with Eq::{equal, not_equal}
 pub extend TimeoutPhase with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum TimeoutScope {
   Connection
   Queue
   Execution
   Operation
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend TimeoutScope with Eq::{equal, not_equal}
@@ -31,22 +33,24 @@ pub extend TimeoutScope with Eq::{equal, not_equal}
 pub extend TimeoutScope with @debug.Debug::{to_repr}
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct TimeoutInfo {
   phase : TimeoutPhase
   scope : TimeoutScope
   may_have_been_sent : Bool
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend TimeoutInfo with @debug.Debug::{to_repr}
 
 ///|
 /// 新操作的期限阶段单独演进，不增加稳定版 TimeoutPhase 的分支。
+#derive(Eq, @debug.Debug)
 pub(all) enum OperationStage {
   WaitingDrain
   WaitingSchema
   WaitingPage
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend OperationStage with Eq::{equal, not_equal}
@@ -55,9 +59,10 @@ pub extend OperationStage with Eq::{equal, not_equal}
 pub extend OperationStage with @debug.Debug::{to_repr}
 
 ///|
+#derive(@debug.Debug)
 pub(all) suberror OperationTimedOut {
   OperationTimedOut(OperationStage, TimeoutInfo)
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend OperationTimedOut with @debug.Debug::{to_repr}

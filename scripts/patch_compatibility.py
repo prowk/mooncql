@@ -53,7 +53,7 @@ def accept(archive, output):
     project = output / 'consumer'
     project.mkdir(parents=True)
     (project / 'moon.mod').write_text('name = "acceptance/patch-compatibility"\nversion = "0.0.0"\npreferred_target = "native"\n'
-                                    f'import {{ "prowk/mooncql@{version}", "moonbitlang/async@0.22.3", }}\n', encoding='utf-8')
+                                    f'import {{ "prowk/mooncql@{version}", "moonbitlang/async@0.22.10", }}\n', encoding='utf-8')
     (project / 'moon.pkg').write_text('import { "prowk/mooncql/client", }\npkgtype(kind: "executable")\n', encoding='utf-8')
     (project / 'main.mbt').write_text(stable_source(version), encoding='utf-8')
     copy_example(project, ROOT / 'cmd/readme', 'readme')

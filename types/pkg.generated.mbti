@@ -24,15 +24,17 @@ pub fn validate(CqlType, Value) -> Unit raise @codec.CodecError
 pub fn write_value(@codec.Writer, Value) -> Unit raise @codec.CodecError
 
 // Errors
+#derive(@debug.Debug)
 pub(all) suberror ConversionError {
   ConversionError(String)
-} derive(@debug.Debug)
+}
 pub fn ConversionError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub struct CqlDate {
   days : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn CqlDate::days(Self) -> Int32
 pub fn CqlDate::equal(Self, Self) -> Bool
 pub fn CqlDate::from_days(Int32) -> Self
@@ -42,10 +44,11 @@ pub fn CqlDate::to_repr(Self) -> @debug.Repr
 pub fn CqlDate::to_string(Self) -> String
 pub fn CqlDate::to_value(Self) -> Value
 
+#derive(@debug.Debug)
 pub struct CqlDecimal {
   scale : Int32
   unscaled : CqlVarInt
-} derive(@debug.Debug)
+}
 pub fn CqlDecimal::from_parts(Int32, Bytes) -> Self raise ConversionError
 pub fn CqlDecimal::from_string(String, max_digits? : Int32) -> Self raise ConversionError
 pub fn CqlDecimal::scale(Self) -> Int32
@@ -55,9 +58,10 @@ pub fn CqlDecimal::to_scientific_string(Self, max_digits? : Int32) -> String rai
 pub fn CqlDecimal::to_value(Self) -> Value
 pub fn CqlDecimal::unscaled(Self) -> CqlVarInt
 
+#derive(Eq, @debug.Debug)
 pub struct CqlTime {
   nanos : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn CqlTime::equal(Self, Self) -> Bool
 pub fn CqlTime::from_nanos(Int64) -> Self raise ConversionError
 pub fn CqlTime::from_string(String) -> Self raise ConversionError
@@ -67,9 +71,10 @@ pub fn CqlTime::to_repr(Self) -> @debug.Repr
 pub fn CqlTime::to_string(Self) -> String
 pub fn CqlTime::to_value(Self) -> Value
 
+#derive(Eq, @debug.Debug)
 pub struct CqlTimestamp {
   millis : Int64
-} derive(Eq, @debug.Debug)
+}
 pub fn CqlTimestamp::equal(Self, Self) -> Bool
 pub fn CqlTimestamp::from_millis(Int64) -> Self
 pub fn CqlTimestamp::from_string(String) -> Self raise ConversionError
@@ -79,6 +84,7 @@ pub fn CqlTimestamp::to_repr(Self) -> @debug.Repr
 pub fn CqlTimestamp::to_string(Self) -> String
 pub fn CqlTimestamp::to_value(Self) -> Value
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CqlType {
   Ascii
   BigInt
@@ -106,14 +112,15 @@ pub(all) enum CqlType {
   Tuple(Array[CqlType])
   Udt(String, String, Array[(String, CqlType)])
   Custom(String)
-} derive(Eq, @debug.Debug)
+}
 pub fn CqlType::equal(Self, Self) -> Bool
 pub fn CqlType::not_equal(Self, Self) -> Bool
 pub fn CqlType::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub struct CqlUuid {
   bytes : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn CqlUuid::equal(Self, Self) -> Bool
 pub fn CqlUuid::from_bytes(Bytes) -> Self raise ConversionError
 pub fn CqlUuid::from_string(String) -> Self raise ConversionError
@@ -123,9 +130,10 @@ pub fn CqlUuid::to_repr(Self) -> @debug.Repr
 pub fn CqlUuid::to_string(Self) -> String
 pub fn CqlUuid::to_value(Self) -> Value
 
+#derive(@debug.Debug)
 pub struct CqlVarInt {
   bytes : Bytes
-} derive(@debug.Debug)
+}
 pub fn CqlVarInt::from_bytes(Bytes) -> Self raise ConversionError
 pub fn CqlVarInt::from_decimal_string(String, max_digits? : Int32) -> Self raise ConversionError
 pub fn CqlVarInt::to_bytes(Self) -> Bytes
@@ -140,6 +148,7 @@ pub fn DecodeBudget::new(max_nodes? : Int32) -> Self raise @codec.CodecError
 pub fn DecodeBudget::new_limited(max_nodes? : Int32, max_depth? : Int32) -> Self raise @codec.CodecError
 pub fn DecodeBudget::remaining_nodes(Self) -> Int32
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Value {
   Null
   Unset
@@ -166,7 +175,7 @@ pub(all) enum Value {
   MapValue(Array[(Value, Value)])
   TupleValue(Array[Value])
   UdtValue(Array[(String, Value)])
-} derive(Eq, @debug.Debug)
+}
 pub fn Value::equal(Self, Self) -> Bool
 pub fn Value::not_equal(Self, Self) -> Bool
 pub fn Value::to_repr(Self) -> @debug.Repr

@@ -87,12 +87,13 @@ pub fn SchemaOptions::keyspaces(self : SchemaOptions) -> Array[String] {
 }
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum SchemaColumnKind {
   PartitionKey
   Clustering
   Static
   Regular
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend SchemaColumnKind with Eq::{equal, not_equal}
@@ -116,18 +117,20 @@ pub impl ToJson for SchemaColumnKind with fn to_json(self : SchemaColumnKind) ->
 pub extend SchemaColumnKind with ToJson::{to_json}
 
 ///|
+#derive(ToJson)
 pub(all) struct SchemaColumn {
   name : String
   cql_type : String
   kind : SchemaColumnKind
   position : Int32
   clustering_order : String
-} derive(ToJson)
+}
 
 ///|
 pub extend SchemaColumn with ToJson::{to_json}
 
 ///|
+#derive(ToJson)
 pub(all) struct SchemaTable {
   keyspace : String
   name : String
@@ -135,27 +138,29 @@ pub(all) struct SchemaTable {
   columns : Array[SchemaColumn]
   partition_key : Array[SchemaColumn]
   clustering_key : Array[SchemaColumn]
-} derive(ToJson)
+}
 
 ///|
 pub extend SchemaTable with ToJson::{to_json}
 
 ///|
+#derive(ToJson)
 pub(all) struct SchemaKeyspace {
   name : String
   durable_writes : Bool
   replication : Map[String, String]
-} derive(ToJson)
+}
 
 ///|
 pub extend SchemaKeyspace with ToJson::{to_json}
 
 ///|
+#derive(ToJson)
 pub(all) struct SchemaUserType {
   keyspace : String
   name : String
   fields : Array[(String, String)]
-} derive(ToJson)
+}
 
 ///|
 pub extend SchemaUserType with ToJson::{to_json}

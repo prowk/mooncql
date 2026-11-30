@@ -1,4 +1,5 @@
 ///|
+#derive(@debug.Debug)
 pub(all) suberror DriverError {
   Closed
   Unexpected(String)
@@ -11,7 +12,7 @@ pub(all) suberror DriverError {
   AbandonedLimitExceeded
   AbandonedRequestExpired
   HeartbeatFailed
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend DriverError with @debug.Debug::{to_repr}

@@ -111,9 +111,10 @@ fn parse_date(text : String) -> Int64 raise ConversionError {
 }
 
 ///|
+#derive(Eq, @debug.Debug)
 pub struct CqlDate {
   days : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend CqlDate with Eq::{equal, not_equal}
@@ -151,9 +152,10 @@ pub fn CqlDate::from_string(text : String) -> CqlDate raise ConversionError {
 }
 
 ///|
+#derive(Eq, @debug.Debug)
 pub struct CqlTime {
   nanos : Int64
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend CqlTime with Eq::{equal, not_equal}
@@ -222,9 +224,10 @@ pub fn CqlTime::from_string(text : String) -> CqlTime raise ConversionError {
 }
 
 ///|
+#derive(Eq, @debug.Debug)
 pub struct CqlTimestamp {
   millis : Int64
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend CqlTimestamp with Eq::{equal, not_equal}

@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum MissingColumnPolicy {
   RejectMissing
   MissingAsNull
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend MissingColumnPolicy with Eq::{equal, not_equal}

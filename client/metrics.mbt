@@ -1,4 +1,5 @@
 ///|
+#derive(@debug.Debug)
 pub(all) enum RequestOutcome {
   Succeeded
   ServerError(Int32)
@@ -11,18 +12,19 @@ pub(all) enum RequestOutcome {
   ProtocolError
   TransportError
   OtherFailure
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend RequestOutcome with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum CacheEvent {
   Hit
   Miss
   Coalesced
   Evicted
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend CacheEvent with Eq::{equal, not_equal}
@@ -31,11 +33,12 @@ pub extend CacheEvent with Eq::{equal, not_equal}
 pub extend CacheEvent with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum WaitScope {
   Connection
   Prepare
   Retry
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend WaitScope with Eq::{equal, not_equal}
@@ -45,11 +48,12 @@ pub extend WaitScope with @debug.Debug::{to_repr}
 
 ///|
 /// 区分普通数据请求、控制连接请求和驱动自身发起的空闲心跳。
+#derive(Eq, @debug.Debug)
 pub(all) enum RpcScope {
   Data
   Control
   Heartbeat
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend RpcScope with Eq::{equal, not_equal}
@@ -59,6 +63,7 @@ pub extend RpcScope with @debug.Debug::{to_repr}
 
 ///|
 /// 已接受的 Session API 调用类别，内部 RPC 与重试不会重复产生逻辑调用。
+#derive(Eq, @debug.Debug)
 pub(all) enum OperationKind {
   QueryOperation
   PrepareOperation
@@ -68,7 +73,7 @@ pub(all) enum OperationKind {
   SchemaCheckOperation
   SchemaWaitOperation
   SchemaMetadataOperation
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend OperationKind with Eq::{equal, not_equal}
@@ -78,17 +83,19 @@ pub extend OperationKind with @debug.Debug::{to_repr}
 
 ///|
 /// 逻辑调用结束事件；耗时覆盖选连接、准备、重试及该调用内的 DDL 等待。
+#derive(@debug.Debug)
 pub(all) struct OperationEvent {
   kind : OperationKind
   outcome : RequestOutcome
   elapsed_ms : Int64
   session_budget : Bool
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend OperationEvent with @debug.Debug::{to_repr}
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct RequestEvent {
   endpoint : Endpoint
   opcode : Int32
@@ -98,12 +105,13 @@ pub(all) struct RequestEvent {
   may_have_been_sent : Bool
   queue_ms : Int64
   execution_ms : Int64
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend RequestEvent with @debug.Debug::{to_repr}
 
 ///|
+#derive(@debug.Debug)
 pub(all) enum MetricEvent {
   RequestStarted(Endpoint, Int32, Int64)
   RequestFinished(RequestEvent)
@@ -114,13 +122,14 @@ pub(all) enum MetricEvent {
   Reconnected(Endpoint, Int32, Bool)
   Cache(Endpoint, CacheEvent)
   WaitFinished(WaitScope, Int64, Int64, RequestOutcome)
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend MetricEvent with @debug.Debug::{to_repr}
 
 ///|
 /// 扩展诊断使用独立事件类型，保留 0.2.0 MetricEvent 的穷尽匹配合同。
+#derive(@debug.Debug)
 pub(all) enum DiagnosticEvent {
   Legacy(MetricEvent)
   OperationStarted(OperationKind)
@@ -129,7 +138,7 @@ pub(all) enum DiagnosticEvent {
   RpcFinished(RpcScope, RequestEvent, Bool)
   ConnectionFailure(Endpoint, RequestOutcome, Bool)
   RpcTimeline(RequestTimeline)
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend DiagnosticEvent with @debug.Debug::{to_repr}
@@ -137,6 +146,7 @@ pub extend DiagnosticEvent with @debug.Debug::{to_repr}
 ///|
 /// 毫秒单调时钟；sending_at_ms 是首次进入 socket 写入的时刻，未发送为 None。
 /// request_id 在同一个 Metrics 实例内唯一，不包含查询、参数或认证数据。
+#derive(@debug.Debug)
 pub(all) struct RequestTimeline {
   request_id : Int64
   endpoint : Endpoint
@@ -145,12 +155,13 @@ pub(all) struct RequestTimeline {
   sending_at_ms : Int64?
   completed_at_ms : Int64
   outcome : RequestOutcome
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend RequestTimeline with @debug.Debug::{to_repr}
 
 ///|
+#derive(@debug.Debug, ToJson)
 pub(all) struct OperationMetricsSnapshot {
   mut logical_started : Int64
   mut logical_succeeded : Int64
@@ -158,7 +169,7 @@ pub(all) struct OperationMetricsSnapshot {
   mut logical_cancelled : Int64
   mut logical_ms : Int64
   mut retry_attempts : Int64
-} derive(@debug.Debug, ToJson)
+}
 
 ///|
 pub extend OperationMetricsSnapshot with @debug.Debug::{to_repr}
@@ -167,6 +178,7 @@ pub extend OperationMetricsSnapshot with @debug.Debug::{to_repr}
 pub extend OperationMetricsSnapshot with ToJson::{to_json}
 
 ///|
+#derive(@debug.Debug, ToJson)
 pub(all) struct MetricsSnapshot {
   mut requests_started : Int64
   mut requests_succeeded : Int64
@@ -219,7 +231,7 @@ pub(all) struct MetricsSnapshot {
   mut retry_wait_cancellations : Int64
   mut retry_wait_timeouts : Int64
   mut listener_errors : Int64
-} derive(@debug.Debug, ToJson)
+}
 
 ///|
 pub extend MetricsSnapshot with @debug.Debug::{to_repr}

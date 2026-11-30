@@ -40,7 +40,8 @@
         "framing",
         "routing",
         "mapping"
-      ]
+      ],
+      "legacy_toolchain": true
     }
   ],
   "pending": "0.2.2"

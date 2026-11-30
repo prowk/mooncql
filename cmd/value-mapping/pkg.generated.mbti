@@ -10,7 +10,8 @@ import {
 // Errors
 
 // Types and methods
-type Place derive(Eq, @debug.Debug)
+#derive(Eq, @debug.Debug)
+type Place
 
 // Type aliases
 

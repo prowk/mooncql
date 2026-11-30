@@ -61,14 +61,15 @@ def check_package(project, contract, folder):
             'runtime_files_checked': len(runtime), 'runtime_sha256': runtime}
 
 
-def accept_version(folder, contract, execute):
+def accept_version(folder, contract, execute, *, legacy=False):
     folder.mkdir(parents=True)
     project = folder / 'consumer'
     project.mkdir()
     version = contract['version']
+    async_version = '0.22.3' if legacy else '0.22.10'
     (project / 'moon.mod').write_text(
         f'name = "acceptance/consumer"\nversion = "0.0.0"\npreferred_target = "native"\n'
-        f'import {{ "prowk/mooncql@{version}", "moonbitlang/async@0.22.3", }}\n', encoding='utf-8')
+        f'import {{ "prowk/mooncql@{version}", "moonbitlang/async@{async_version}", }}\n', encoding='utf-8')
     (project / 'moon.pkg').write_text('', encoding='utf-8')
     sources = [(scenario, ROOT / 'examples' / scenario) for scenario in SCENARIOS]
     if contract['profile'] == 'stable':
@@ -80,6 +81,9 @@ def accept_version(folder, contract, execute):
         for name in ['main.mbt', 'moon.pkg']:
             source = (source_directory / name).read_text(encoding='utf-8')
             assert '../' not in source and 'internal/' not in source
+            if legacy and name == 'moon.pkg' and '"moonbitlang/async"' not in source:
+                # 历史工具链要求为异步入口显式导入根包，RC1 会将这项导入判为未使用。
+                source = source.replace('import {', 'import {\n  "moonbitlang/async",', 1)
             (target / name).write_text(source, encoding='utf-8')
     report = {'version': version, 'profile': contract['profile'], 'passed': False, 'examples_executed': False,
               'readme_compiled': False}
@@ -112,10 +116,12 @@ def accept_version(folder, contract, execute):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', action='store_true', help='在专用 Cassandra 上运行三个场景及错误分支')
+    parser.add_argument('--legacy', action='store_true', help='使用历史工具链验证明确标记的不可变历史包')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--candidate-version', help='发布后显式验收刚发布、尚未登记到历史合同的版本')
     parser.add_argument('--candidate-commit', help='候选标签必须指向这个完整提交')
     args = parser.parse_args()
+    assert not (args.legacy and (args.candidate_version or args.candidate_commit)), 'candidate validation requires the RC toolchain profile'
     output = (args.output or ROOT / '.artifacts' / f'package-acceptance-{uuid.uuid4().hex}').resolve()
     output.mkdir(parents=True, exist_ok=False)
     contracts = json.loads((ROOT / 'fixtures/releases.json').read_text(encoding='utf-8'))
@@ -125,7 +131,11 @@ def main():
         contracts['stable'] = args.candidate_version
         contracts['versions'].append(dict(version=args.candidate_version, commit=args.candidate_commit, profile='stable',
             packages=sorted(path.parent.name for path in ROOT.glob('*/pkg.generated.mbti') if not path.parent.name.startswith('.'))))
-    report = {'passed': False, 'versions': [], 'long_test_run': False}
+    selected = [version for version in contracts['versions'] if bool(version.get('legacy_toolchain')) == args.legacy]
+    assert selected, 'no versions selected for this toolchain profile'
+    report = {'passed': False, 'versions': [], 'long_test_run': False,
+              'toolchain_profile': 'legacy' if args.legacy else 'rc',
+              'other_profile_versions': [version['version'] for version in contracts['versions'] if version not in selected]}
     try:
         report['provenance'] = provenance(output)
         request = urllib.request.Request('https://api.github.com/repos/prowk/mooncql/releases/latest',
@@ -139,8 +149,8 @@ def main():
                 head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, encoding='utf-8').strip()
                 assert tag == head, 'pending release transition only applies to exact release commit'
                 report['pending_release_transition'] = dict(version=contracts['pending'], commit=head)
-        for contract in contracts['versions']:
-            report['versions'].append(accept_version(output / contract['version'], contract, args.run))
+        for contract in selected:
+            report['versions'].append(accept_version(output / contract['version'], contract, args.run, legacy=args.legacy))
         report['passed'] = True
     finally:
         write_json(output / 'result.json', report)

@@ -1,9 +1,10 @@
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum SchemaAgreementState {
   Unknown
   Disagreed
   Agreed
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend SchemaAgreementState with Eq::{equal, not_equal}

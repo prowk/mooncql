@@ -5,7 +5,6 @@ import {
   "prowk/mooncql/protocol",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
-  "moonbitlang/async",
   "moonbitlang/core/debug",
 }
 

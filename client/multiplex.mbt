@@ -260,13 +260,14 @@ pub async fn[T] with_serial_connection_builder(
 }
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum RequestStage {
   WaitingSlot
   WaitingWriteLock
   Sending
   Sent
   Received
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend RequestStage with Eq::{equal, not_equal}

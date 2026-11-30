@@ -1,17 +1,19 @@
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) struct EnvelopeHeader {
   response : Bool
   flags : Int32
   stream : Int32
   opcode : Int32
   length : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) struct MessageEnvelope {
   header : EnvelopeHeader
   body : Bytes
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub fn decode_envelope_header(
@@ -81,12 +83,13 @@ pub fn decode_message_envelope(
 }
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct MessagePayload {
   tracing_id : Bytes?
   warnings : Array[String]
   custom_payload : Map[String, Bytes?]
   message : Bytes
-} derive(@debug.Debug)
+}
 
 ///|
 pub fn decode_payload(

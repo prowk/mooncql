@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum MappingReason {
   MissingField
   NullValue
@@ -7,7 +8,7 @@ pub(all) enum MappingReason {
   InvalidSchema
   LimitExceeded
   CallbackFailed
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend MappingReason with Eq::{equal, not_equal}
@@ -16,9 +17,10 @@ pub extend MappingReason with Eq::{equal, not_equal}
 pub extend MappingReason with @debug.Debug::{to_repr}
 
 ///|
+#derive(@debug.Debug)
 pub(all) suberror MappingError {
   MappingError(String, MappingReason)
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend MappingError with @debug.Debug::{to_repr}

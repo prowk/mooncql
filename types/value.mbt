@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum CqlType {
   Ascii
   BigInt
@@ -26,9 +27,10 @@ pub(all) enum CqlType {
   Tuple(Array[CqlType])
   Udt(String, String, Array[(String, CqlType)])
   Custom(String)
-} derive(Eq, @debug.Debug)
+}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum Value {
   Null
   Unset
@@ -55,7 +57,7 @@ pub(all) enum Value {
   MapValue(Array[(Value, Value)])
   TupleValue(Array[Value])
   UdtValue(Array[(String, Value)])
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend CqlType with Eq::{equal, not_equal}

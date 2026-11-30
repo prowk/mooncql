@@ -32,11 +32,20 @@ def canonical_member(line):
 
 
 def declarations(source):
+    # 1.0 RC 将标准 JSON 类型显示为定义包路径；与原内建别名是同一类型。
+    if '"moonbitlang/core/json"' in source:
+        source = re.sub(r'@json\.(ToJson|Json)\b', lambda match: match[1], source)
     result = {}
     lines = source.replace('\r\n', '\n').splitlines()
     index = 0
+    derived = None
     while index < len(lines):
         line = lines[index]
+        attribute = re.fullmatch(r'#derive\((.*)\)', line)
+        if attribute:
+            derived = attribute[1]
+            index += 1
+            continue
         function = re.match(r'^pub (?:async )?fn(?:\[[^\n]*?\])? ([^\s(]+)', line)
         typ = re.match(r'^pub(?:\(all\))? (struct|enum|suberror|type|trait) ([A-Za-z_][A-Za-z_0-9]*)', line)
         if function:
@@ -54,8 +63,12 @@ def declarations(source):
                         raise ValueError('unterminated exported type')
                     body.append(lines[index])
                 if line.startswith('pub(all)') or typ[1] == 'trait':
+                    if derived is not None:
+                        body[-1] += ' derive(' + derived + ')'
                     signature += '\n' + '\n'.join(canonical_member(member) for member in body)
                 # pub struct 的字段对消费者不可见，只保留不透明类型头。
+            elif derived is not None:
+                signature += ' derive(' + derived + ')'
         else:
             if line.startswith('pub ') or line.startswith('pub('):
                 raise ValueError('unsupported public declaration: ' + line)
@@ -63,7 +76,13 @@ def declarations(source):
             continue
         if key in result:
             raise ValueError('duplicate exported symbol: ' + key)
+        # 派生顺序不改变导出能力；仍保留每个 trait，删除或新增都必须被检查发现。
+        signature = re.sub(r'\bderive\(([^)]*)\)',
+                           lambda match: 'derive(' + ', '.join(sorted(
+                               (item.strip() for item in match[1].split(',')),
+                               key=lambda item: (item.startswith('@'), item))) + ')', signature)
         result[key] = signature
+        derived = None
         index += 1
     return result
 

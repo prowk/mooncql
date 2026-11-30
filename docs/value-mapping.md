@@ -29,10 +29,11 @@
 
 ```moonbit
 ///|
+#derive(Eq, @debug.Debug)
 struct Place {
   street : String
   coordinate : (Int32, String?)
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 fn place_codec() -> @mapping.ValueCodec[Place] raise {

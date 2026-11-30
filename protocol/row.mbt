@@ -132,21 +132,23 @@ pub fn Page::columns_snapshot(self : Page) -> Array[Column] {
 }
 
 ///|
+#derive(@debug.Debug)
 pub(all) suberror RowError {
   MissingColumn(String, String)
   NullColumn(String, String)
   TypeMismatch(String, String, String)
   InvalidRow(String)
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend RowError with @debug.Debug::{to_repr}
 
 ///|
+#derive(@debug.Debug)
 pub struct Row {
   schema : ColumnIndex
   values : Array[@types.Value]
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend Row with @debug.Debug::{to_repr}

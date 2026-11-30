@@ -1,8 +1,9 @@
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum OverloadPolicy {
   Wait
   Reject
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend OverloadPolicy with Eq::{equal, not_equal}
@@ -11,13 +12,14 @@ pub extend OverloadPolicy with Eq::{equal, not_equal}
 pub extend OverloadPolicy with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum OverloadReason {
   InFlightLimit
   ByteLimit
   WaitingQueueFull
   WaitingBytesFull
   RequestTooLarge
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend OverloadReason with Eq::{equal, not_equal}
@@ -27,9 +29,10 @@ pub extend OverloadReason with @debug.Debug::{to_repr}
 
 ///|
 /// Session 总预算使用独立错误，保留稳定版 OverloadReason 的封闭分支。
+#derive(@debug.Debug)
 pub(all) suberror SessionOverloaded {
   SessionOverloaded(OverloadReason)
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend SessionOverloaded with @debug.Debug::{to_repr}

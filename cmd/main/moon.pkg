@@ -5,7 +5,6 @@
 pkgtype(kind: "executable")
 
 import {
-  "moonbitlang/async",
   "prowk/mooncql/client",
   "moonbitlang/core/debug",
   "moonbitlang/core/env",

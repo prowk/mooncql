@@ -6,7 +6,7 @@
 
 ## 1. 准备数据库
 
-安装 moonc 0.10.18+6c83a7f62 及配套 core 的 MoonBit native 工具链，以及平台 C 编译器。Windows 使用 MSVC，Linux 使用 GCC 或 Clang；启用 TLS 的 Linux 环境还需要 OpenSSL。
+安装 moonc 1.0.0-rc1+3c0520448 及配套 core 的 MoonBit native 工具链，以及平台 C 编译器。Windows 使用 MSVC，Linux 使用 GCC 或 Clang；启用 TLS 的 Linux 环境还需要 OpenSSL。
 
 使用仓库的 Compose 启动演示数据库：
 
@@ -26,14 +26,13 @@ docker compose up -d --wait --wait-timeout 360
 moon new mooncql-demo
 cd mooncql-demo
 moon add prowk/mooncql@0.2.2
-moon add moonbitlang/async@0.22.3
+moon add moonbitlang/async@0.22.10
 ```
 
-应用直接导入异步运行时，因此需要显式添加 async 依赖；驱动的间接依赖不能替代应用的直接声明。将 `cmd/main/moon.pkg` 替换为：
+独立应用显式声明 async 0.22.10，使其与驱动共享兼容 RC1 的异步运行时。1.0 RC 的异步入口无需额外导入库根包；只有直接调用异步设施时才导入对应包。将 `cmd/main/moon.pkg` 替换为：
 
 ```moonbit
 import {
-  "moonbitlang/async",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
   "prowk/mooncql/client",

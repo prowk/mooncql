@@ -84,7 +84,7 @@ fn retryable(error : Error) -> Bool {
       InFlightLimit
       | ByteLimit
       | WaitingQueueFull
-      | WaitingBytesFull
+      | WaitingBytesFull,
     ) => true
     Server(server) =>
       match server.detail {

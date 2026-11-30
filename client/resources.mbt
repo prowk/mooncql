@@ -1,4 +1,5 @@
 ///|
+#derive(@debug.Debug, ToJson)
 pub(all) struct SessionResources {
   active : Int32
   pending : Int32
@@ -9,7 +10,7 @@ pub(all) struct SessionResources {
   waiting_bytes : Int64
   cache_sizes : Array[Int32]
   background_task_handles : Int32
-} derive(@debug.Debug, ToJson)
+}
 
 ///|
 pub extend SessionResources with @debug.Debug::{to_repr}

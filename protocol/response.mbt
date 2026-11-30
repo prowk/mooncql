@@ -1,19 +1,21 @@
 ///|
+#derive(@debug.Debug)
 pub(all) struct Column {
   keyspace : String
   table : String
   name : String
   typ : @types.CqlType
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct Page {
   columns : Array[Column]
   rows : Array[Array[@types.Value]]
   paging_state : Bytes?
   new_metadata_id : Bytes?
   priv schema : ColumnIndex
-} derive(@debug.Debug)
+}
 
 ///|
 pub fn Page::get(
@@ -34,6 +36,7 @@ pub fn Page::get(
 }
 
 ///|
+#derive(@debug.Debug)
 pub(all) enum ErrorDetail {
   Other(Bytes)
   Unavailable(Int32, Int32, Int32)
@@ -45,34 +48,38 @@ pub(all) enum ErrorDetail {
   CasWriteUnknown(Int32, Int32, Int32)
   AlreadyExists(String, String)
   Unprepared(Bytes)
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct ServerError {
   code : Int32
   message : String
   detail : ErrorDetail
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct SchemaChange {
   change : String
   target : String
   keyspace : String
   name : String?
   arguments : Array[String]
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(@debug.Debug)
 pub(all) enum ResultSet {
   Void
   Rows(Page)
   SetKeyspace(String)
   Prepared(PreparedStatement)
   SchemaChanged(SchemaChange)
-} derive(@debug.Debug)
+}
 
 ///|
+#derive(@debug.Debug)
 pub(all) enum Response {
   Ready
   Authenticate(String)
@@ -82,7 +89,7 @@ pub(all) enum Response {
   Result(ResultSet)
   Failure(ServerError)
   Event(ServerEvent)
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend Column with @debug.Debug::{to_repr}
@@ -106,11 +113,12 @@ pub extend ResultSet with @debug.Debug::{to_repr}
 pub extend Response with @debug.Debug::{to_repr}
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct Metadata {
   columns : Array[Column]
   paging_state : Bytes?
   new_metadata_id : Bytes?
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend Metadata with @debug.Debug::{to_repr}
@@ -369,10 +377,11 @@ pub fn decode_response_limited(
 }
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct FailureReason {
   endpoint : Bytes
   code : Int32
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend FailureReason with @debug.Debug::{to_repr}

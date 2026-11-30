@@ -15,9 +15,10 @@ pub fn int_codec() -> ValueCodec[Int32]
 pub fn text_codec() -> ValueCodec[String]
 
 // Errors
+#derive(@debug.Debug)
 pub(all) suberror MappingError {
   MappingError(String, MappingReason)
-} derive(@debug.Debug)
+}
 pub fn MappingError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
@@ -27,6 +28,7 @@ pub struct EncodeContext {
 pub fn[T] EncodeContext::field(Self, String, ValueCodec[T], T) -> @types.Value raise MappingError
 pub fn[T] EncodeContext::item(Self, Int32, ValueCodec[T], T) -> @types.Value raise MappingError
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MappingReason {
   MissingField
   NullValue
@@ -35,15 +37,16 @@ pub(all) enum MappingReason {
   InvalidSchema
   LimitExceeded
   CallbackFailed
-} derive(Eq, @debug.Debug)
+}
 pub fn MappingReason::equal(Self, Self) -> Bool
 pub fn MappingReason::not_equal(Self, Self) -> Bool
 pub fn MappingReason::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum MissingColumnPolicy {
   RejectMissing
   MissingAsNull
-} derive(Eq, @debug.Debug)
+}
 pub fn MissingColumnPolicy::equal(Self, Self) -> Bool
 pub fn MissingColumnPolicy::not_equal(Self, Self) -> Bool
 pub fn MissingColumnPolicy::to_repr(Self) -> @debug.Repr

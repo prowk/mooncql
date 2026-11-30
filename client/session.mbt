@@ -47,12 +47,13 @@ fn session_node(
 }
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum NodeState {
   Connecting
   Ready
   Backoff
   Stopped
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend NodeState with Eq::{equal, not_equal}
@@ -61,11 +62,12 @@ pub extend NodeState with Eq::{equal, not_equal}
 pub extend NodeState with @debug.Debug::{to_repr}
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct Endpoint {
   host : String
   port : Int32
   server_name : String?
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend Endpoint with @debug.Debug::{to_repr}

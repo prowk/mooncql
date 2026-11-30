@@ -1,4 +1,5 @@
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum Consistency {
   Any
   One
@@ -11,7 +12,7 @@ pub(all) enum Consistency {
   Serial
   LocalSerial
   LocalOne
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend Consistency with Eq::{equal, not_equal}
@@ -37,6 +38,7 @@ pub fn Consistency::code(self : Consistency) -> Int32 {
 }
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct QueryOptions {
   consistency : Consistency
   page_size : Int32?
@@ -48,7 +50,7 @@ pub(all) struct QueryOptions {
   value_names : Array[String]?
   skip_metadata : Bool
   request_options : RequestOptions?
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend QueryOptions with @debug.Debug::{to_repr}
@@ -81,11 +83,12 @@ pub fn QueryOptions::new(
 }
 
 ///|
+#derive(@debug.Debug)
 pub(all) struct Request {
   opcode : Int32
   body : Bytes
   flags : Int32
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend Request with @debug.Debug::{to_repr}

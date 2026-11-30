@@ -21,10 +21,10 @@ async fn wait_ready(session : @client.Session, expected : Int32) -> Unit {
           {
             last_error: Some(
               @client.Unexpected(message)
-              | @client.Configuration(message)
+              | @client.Configuration(message),
             ),
             ..
-          }
+          },
         ) => message
         Some({ last_error: Some(@client.Server(server)), .. }) => server.message
         Some({ last_error: Some(error), .. }) => error.to_string()

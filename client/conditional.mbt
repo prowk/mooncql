@@ -1,8 +1,9 @@
 ///|
+#derive(@debug.Debug)
 pub(all) struct ConditionalResult {
   applied : Bool
   page : @protocol.Page
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend ConditionalResult with @debug.Debug::{to_repr}

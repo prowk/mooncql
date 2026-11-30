@@ -6,6 +6,7 @@ import {
   "moonbitlang/async/aqueue",
   "moonbitlang/async/cond_var",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "moonbitlang/core/random",
   "prowk/mooncql/codec",
   "prowk/mooncql/protocol",
@@ -31,9 +32,11 @@ pub async fn[T] with_session(config? : SessionConfig, async (Session) -> T) -> T
 pub async fn[T] with_session_builder(config? : SessionBuilder, response_limits? : ResponseLimits, async (Session) -> T) -> T
 
 // Errors
-pub suberror Draining derive(@debug.Debug)
+#derive(@debug.Debug)
+pub suberror Draining
 pub fn Draining::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) suberror DriverError {
   Closed
   Unexpected(String)
@@ -46,16 +49,17 @@ pub(all) suberror DriverError {
   AbandonedLimitExceeded
   AbandonedRequestExpired
   HeartbeatFailed
-} derive(@debug.Debug)
+}
 pub fn DriverError::to_repr(Self) -> @debug.Repr
 
 pub(all) suberror ExecutionError {
   ExecutionError(Error, ExecutionInfo)
 }
 
+#derive(@debug.Debug)
 pub(all) suberror OperationTimedOut {
   OperationTimedOut(OperationStage, TimeoutInfo)
-} derive(@debug.Debug)
+}
 pub fn OperationTimedOut::to_repr(Self) -> @debug.Repr
 
 pub(all) suberror RetryExhausted {
@@ -66,9 +70,10 @@ pub(all) suberror SchemaMetadataError {
   SchemaMetadataError(String, Error)
 }
 
+#derive(@debug.Debug)
 pub(all) suberror SessionOverloaded {
   SessionOverloaded(OverloadReason)
-} derive(@debug.Debug)
+}
 pub fn SessionOverloaded::to_repr(Self) -> @debug.Repr
 
 // Types and methods
@@ -95,12 +100,13 @@ pub struct Authenticator {
 }
 pub fn Authenticator::new(async () -> Bytes?, evaluate_challenge? : async (Bytes?) -> Bytes?, on_success? : async (Bytes?) -> Unit) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum CacheEvent {
   Hit
   Miss
   Coalesced
   Evicted
-} derive(Eq, @debug.Debug)
+}
 pub fn CacheEvent::equal(Self, Self) -> Bool
 pub fn CacheEvent::not_equal(Self, Self) -> Bool
 pub fn CacheEvent::to_repr(Self) -> @debug.Repr
@@ -110,10 +116,11 @@ pub(all) enum ClientIdentity {
   WindowsStore(String)
 }
 
+#derive(@debug.Debug)
 pub(all) struct ConditionalResult {
   applied : Bool
   page : @protocol.Page
-} derive(@debug.Debug)
+}
 pub fn ConditionalResult::to_repr(Self) -> @debug.Repr
 
 pub(all) struct Config {
@@ -260,6 +267,7 @@ pub struct Deadline {
 pub fn Deadline::after(Int32) -> Self raise DriverError
 pub fn Deadline::remaining_ms(Self) -> Int32
 
+#derive(@debug.Debug)
 pub(all) enum DiagnosticEvent {
   Legacy(MetricEvent)
   OperationStarted(OperationKind)
@@ -268,7 +276,7 @@ pub(all) enum DiagnosticEvent {
   RpcFinished(RpcScope, RequestEvent, Bool)
   ConnectionFailure(Endpoint, RequestOutcome, Bool)
   RpcTimeline(RequestTimeline)
-} derive(@debug.Debug)
+}
 pub fn DiagnosticEvent::to_repr(Self) -> @debug.Repr
 
 pub(all) struct DiscoveryConfig {
@@ -281,20 +289,22 @@ pub(all) struct DiscoveryConfig {
 }
 pub fn DiscoveryConfig::new(refresh_interval_ms? : Int32, debounce_ms? : Int32, max_nodes? : Int32, max_keyspaces? : Int32, max_tokens_per_node? : Int32, address_mapper? : (@protocol.InetEndpoint) -> Endpoint?) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum DrainOutcome {
   Drained
   DeadlineReached(Int32)
   Interrupted(Int32)
-} derive(Eq, @debug.Debug)
+}
 pub fn DrainOutcome::equal(Self, Self) -> Bool
 pub fn DrainOutcome::not_equal(Self, Self) -> Bool
 pub fn DrainOutcome::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct Endpoint {
   host : String
   port : Int32
   server_name : String?
-} derive(@debug.Debug)
+}
 pub fn Endpoint::new(host? : String, port? : Int32, server_name? : String) -> Self
 pub fn Endpoint::to_repr(Self) -> @debug.Repr
 
@@ -326,6 +336,7 @@ pub fn ExecutionProfile::retry_policy(Self) -> RetryPolicy
 pub fn ExecutionProfile::timeout_ms(Self) -> Int32?
 pub fn ExecutionProfile::traversal_timeout_ms(Self) -> Int32?
 
+#derive(@debug.Debug)
 pub(all) enum MetricEvent {
   RequestStarted(Endpoint, Int32, Int64)
   RequestFinished(RequestEvent)
@@ -336,7 +347,7 @@ pub(all) enum MetricEvent {
   Reconnected(Endpoint, Int32, Bool)
   Cache(Endpoint, CacheEvent)
   WaitFinished(WaitScope, Int64, Int64, RequestOutcome)
-} derive(@debug.Debug)
+}
 pub fn MetricEvent::to_repr(Self) -> @debug.Repr
 
 pub struct Metrics {
@@ -350,6 +361,7 @@ pub fn Metrics::operations_snapshot(Self) -> OperationMetricsSnapshot
 pub fn Metrics::snapshot(Self) -> MetricsSnapshot
 pub fn Metrics::with_diagnostics((DiagnosticEvent) -> Unit raise, listener? : (MetricEvent) -> Unit raise) -> Self
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct MetricsSnapshot {
   mut requests_started : Int64
   mut requests_succeeded : Int64
@@ -402,10 +414,10 @@ pub(all) struct MetricsSnapshot {
   mut retry_wait_cancellations : Int64
   mut retry_wait_timeouts : Int64
   mut listener_errors : Int64
-} derive(ToJson, @debug.Debug)
+}
 pub fn MetricsSnapshot::received_payload_ratio(Self) -> Double
 pub fn MetricsSnapshot::sent_payload_ratio(Self) -> Double
-pub fn MetricsSnapshot::to_json(Self) -> Json
+pub fn MetricsSnapshot::to_json(Self) -> @json.Json
 pub fn MetricsSnapshot::to_repr(Self) -> @debug.Repr
 pub fn MetricsSnapshot::total_cancellations(Self) -> Int64
 pub fn MetricsSnapshot::total_timeouts(Self) -> Int64
@@ -416,12 +428,13 @@ pub(all) struct NodeInfo {
   last_error : Error?
 }
 
+#derive(Eq, @debug.Debug)
 pub(all) enum NodeState {
   Connecting
   Ready
   Backoff
   Stopped
-} derive(Eq, @debug.Debug)
+}
 pub fn NodeState::equal(Self, Self) -> Bool
 pub fn NodeState::not_equal(Self, Self) -> Bool
 pub fn NodeState::to_repr(Self) -> @debug.Repr
@@ -432,14 +445,16 @@ pub(all) struct NodeStatus {
   attempts : Int32
 }
 
+#derive(@debug.Debug)
 pub(all) struct OperationEvent {
   kind : OperationKind
   outcome : RequestOutcome
   elapsed_ms : Int64
   session_budget : Bool
-} derive(@debug.Debug)
+}
 pub fn OperationEvent::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OperationKind {
   QueryOperation
   PrepareOperation
@@ -449,11 +464,12 @@ pub(all) enum OperationKind {
   SchemaCheckOperation
   SchemaWaitOperation
   SchemaMetadataOperation
-} derive(Eq, @debug.Debug)
+}
 pub fn OperationKind::equal(Self, Self) -> Bool
 pub fn OperationKind::not_equal(Self, Self) -> Bool
 pub fn OperationKind::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct OperationMetricsSnapshot {
   mut logical_started : Int64
   mut logical_succeeded : Int64
@@ -461,34 +477,37 @@ pub(all) struct OperationMetricsSnapshot {
   mut logical_cancelled : Int64
   mut logical_ms : Int64
   mut retry_attempts : Int64
-} derive(ToJson, @debug.Debug)
-pub fn OperationMetricsSnapshot::to_json(Self) -> Json
+}
+pub fn OperationMetricsSnapshot::to_json(Self) -> @json.Json
 pub fn OperationMetricsSnapshot::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OperationStage {
   WaitingDrain
   WaitingSchema
   WaitingPage
-} derive(Eq, @debug.Debug)
+}
 pub fn OperationStage::equal(Self, Self) -> Bool
 pub fn OperationStage::not_equal(Self, Self) -> Bool
 pub fn OperationStage::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OverloadPolicy {
   Wait
   Reject
-} derive(Eq, @debug.Debug)
+}
 pub fn OverloadPolicy::equal(Self, Self) -> Bool
 pub fn OverloadPolicy::not_equal(Self, Self) -> Bool
 pub fn OverloadPolicy::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum OverloadReason {
   InFlightLimit
   ByteLimit
   WaitingQueueFull
   WaitingBytesFull
   RequestTooLarge
-} derive(Eq, @debug.Debug)
+}
 pub fn OverloadReason::equal(Self, Self) -> Bool
 pub fn OverloadReason::not_equal(Self, Self) -> Bool
 pub fn OverloadReason::to_repr(Self) -> @debug.Repr
@@ -597,6 +616,7 @@ pub(all) struct Reply {
 }
 pub fn Reply::execution_info(Self) -> ExecutionInfo
 
+#derive(@debug.Debug)
 pub(all) struct RequestEvent {
   endpoint : Endpoint
   opcode : Int32
@@ -606,9 +626,10 @@ pub(all) struct RequestEvent {
   may_have_been_sent : Bool
   queue_ms : Int64
   execution_ms : Int64
-} derive(@debug.Debug)
+}
 pub fn RequestEvent::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) enum RequestOutcome {
   Succeeded
   ServerError(Int32)
@@ -621,20 +642,22 @@ pub(all) enum RequestOutcome {
   ProtocolError
   TransportError
   OtherFailure
-} derive(@debug.Debug)
+}
 pub fn RequestOutcome::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RequestStage {
   WaitingSlot
   WaitingWriteLock
   Sending
   Sent
   Received
-} derive(Eq, @debug.Debug)
+}
 pub fn RequestStage::equal(Self, Self) -> Bool
 pub fn RequestStage::not_equal(Self, Self) -> Bool
 pub fn RequestStage::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct RequestTimeline {
   request_id : Int64
   endpoint : Endpoint
@@ -643,7 +666,7 @@ pub(all) struct RequestTimeline {
   sending_at_ms : Int64?
   completed_at_ms : Int64
   outcome : RequestOutcome
-} derive(@debug.Debug)
+}
 pub fn RequestTimeline::to_repr(Self) -> @debug.Repr
 
 pub struct ResponseLimits {
@@ -685,11 +708,12 @@ pub(all) struct RoutingHint {
 }
 pub fn RoutingHint::new(String, Bytes) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum RpcScope {
   Data
   Control
   Heartbeat
-} derive(Eq, @debug.Debug)
+}
 pub fn RpcScope::equal(Self, Self) -> Bool
 pub fn RpcScope::not_equal(Self, Self) -> Bool
 pub fn RpcScope::to_repr(Self) -> @debug.Repr
@@ -718,37 +742,40 @@ pub(all) struct SchemaAgreementConfig {
 }
 pub fn SchemaAgreementConfig::new(wait_after_ddl? : Bool, timeout_ms? : Int32, poll_interval_ms? : Int32, max_nodes? : Int32) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SchemaAgreementState {
   Unknown
   Disagreed
   Agreed
-} derive(Eq, @debug.Debug)
+}
 pub fn SchemaAgreementState::equal(Self, Self) -> Bool
 pub fn SchemaAgreementState::not_equal(Self, Self) -> Bool
 pub fn SchemaAgreementState::to_repr(Self) -> @debug.Repr
 
 type SchemaCache
 
+#derive(@json.ToJson)
 pub(all) struct SchemaColumn {
   name : String
   cql_type : String
   kind : SchemaColumnKind
   position : Int32
   clustering_order : String
-} derive(ToJson)
-pub fn SchemaColumn::to_json(Self) -> Json
+}
+pub fn SchemaColumn::to_json(Self) -> @json.Json
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SchemaColumnKind {
   PartitionKey
   Clustering
   Static
   Regular
-} derive(Eq, @debug.Debug)
+}
 pub fn SchemaColumnKind::equal(Self, Self) -> Bool
 pub fn SchemaColumnKind::not_equal(Self, Self) -> Bool
-pub fn SchemaColumnKind::to_json(Self) -> Json
+pub fn SchemaColumnKind::to_json(Self) -> @json.Json
 pub fn SchemaColumnKind::to_repr(Self) -> @debug.Repr
-pub impl ToJson for SchemaColumnKind
+pub impl @json.ToJson for SchemaColumnKind
 
 pub(all) struct SchemaExecution[T] {
   value : T
@@ -756,12 +783,13 @@ pub(all) struct SchemaExecution[T] {
   schema_agreement : SchemaAgreement?
 }
 
+#derive(@json.ToJson)
 pub(all) struct SchemaKeyspace {
   name : String
   durable_writes : Bool
   replication : Map[String, String]
-} derive(ToJson)
-pub fn SchemaKeyspace::to_json(Self) -> Json
+}
+pub fn SchemaKeyspace::to_json(Self) -> @json.Json
 
 pub struct SchemaOptions {
   names : Array[String]
@@ -793,6 +821,7 @@ pub fn SchemaSnapshot::tables(Self, keyspace? : String) -> Array[SchemaTable]
 pub fn SchemaSnapshot::user_type(Self, String, String) -> SchemaUserType?
 pub fn SchemaSnapshot::user_types(Self, keyspace? : String) -> Array[SchemaUserType]
 
+#derive(@json.ToJson)
 pub(all) struct SchemaTable {
   keyspace : String
   name : String
@@ -800,15 +829,16 @@ pub(all) struct SchemaTable {
   columns : Array[SchemaColumn]
   partition_key : Array[SchemaColumn]
   clustering_key : Array[SchemaColumn]
-} derive(ToJson)
-pub fn SchemaTable::to_json(Self) -> Json
+}
+pub fn SchemaTable::to_json(Self) -> @json.Json
 
+#derive(@json.ToJson)
 pub(all) struct SchemaUserType {
   keyspace : String
   name : String
   fields : Array[(String, String)]
-} derive(ToJson)
-pub fn SchemaUserType::to_json(Self) -> Json
+}
+pub fn SchemaUserType::to_json(Self) -> @json.Json
 
 pub(all) struct SchemaVersionObservation {
   endpoint : Endpoint
@@ -952,6 +982,7 @@ pub fn SessionPrepared::parameters(Self) -> Array[@protocol.Column]
 
 type SessionPreparedState
 
+#derive(@debug.Debug, @json.ToJson)
 pub(all) struct SessionResources {
   active : Int32
   pending : Int32
@@ -962,17 +993,19 @@ pub(all) struct SessionResources {
   waiting_bytes : Int64
   cache_sizes : Array[Int32]
   background_task_handles : Int32
-} derive(ToJson, @debug.Debug)
-pub fn SessionResources::to_json(Self) -> Json
+}
+pub fn SessionResources::to_json(Self) -> @json.Json
 pub fn SessionResources::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct TimeoutInfo {
   phase : TimeoutPhase
   scope : TimeoutScope
   may_have_been_sent : Bool
-} derive(@debug.Debug)
+}
 pub fn TimeoutInfo::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TimeoutPhase {
   Connecting
   WaitingSlot
@@ -982,17 +1015,18 @@ pub(all) enum TimeoutPhase {
   WaitingPrepare
   WaitingConnection
   WaitingRetry
-} derive(Eq, @debug.Debug)
+}
 pub fn TimeoutPhase::equal(Self, Self) -> Bool
 pub fn TimeoutPhase::not_equal(Self, Self) -> Bool
 pub fn TimeoutPhase::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TimeoutScope {
   Connection
   Queue
   Execution
   Operation
-} derive(Eq, @debug.Debug)
+}
 pub fn TimeoutScope::equal(Self, Self) -> Bool
 pub fn TimeoutScope::not_equal(Self, Self) -> Bool
 pub fn TimeoutScope::to_repr(Self) -> @debug.Repr
@@ -1025,11 +1059,12 @@ pub(all) struct TopologySnapshot {
 
 type Transport
 
+#derive(Eq, @debug.Debug)
 pub(all) enum WaitScope {
   Connection
   Prepare
   Retry
-} derive(Eq, @debug.Debug)
+}
 pub fn WaitScope::equal(Self, Self) -> Bool
 pub fn WaitScope::not_equal(Self, Self) -> Bool
 pub fn WaitScope::to_repr(Self) -> @debug.Repr

@@ -91,7 +91,7 @@ async test "query info paging batch and retry preserve causes without copying in
             assert_true(
               cause
               is @client.Server(
-                { code: 0x2100, message: "permission denied", .. }
+                { code: 0x2100, message: "permission denied", .. },
               ),
             )
             assert_true(

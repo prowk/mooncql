@@ -56,12 +56,13 @@ pub fn register(Array[EventKind]) -> Request raise @codec.CodecError
 pub fn startup(compression? : Bool, throw_on_overload? : Bool) -> Request raise @codec.CodecError
 
 // Errors
+#derive(@debug.Debug)
 pub(all) suberror RowError {
   MissingColumn(String, String)
   NullColumn(String, String)
   TypeMismatch(String, String, String)
   InvalidRow(String)
-} derive(@debug.Debug)
+}
 pub fn RowError::to_repr(Self) -> @debug.Repr
 
 // Types and methods
@@ -76,16 +77,18 @@ pub(all) enum BatchType {
   Counter
 }
 
+#derive(@debug.Debug)
 pub(all) struct Column {
   keyspace : String
   table : String
   name : String
   typ : @types.CqlType
-} derive(@debug.Debug)
+}
 pub fn Column::to_repr(Self) -> @debug.Repr
 
 type ColumnIndex
 
+#derive(Eq, @debug.Debug)
 pub(all) enum Consistency {
   Any
   One
@@ -98,7 +101,7 @@ pub(all) enum Consistency {
   Serial
   LocalSerial
   LocalOne
-} derive(Eq, @debug.Debug)
+}
 pub fn Consistency::code(Self) -> Int32
 pub fn Consistency::equal(Self, Self) -> Bool
 pub fn Consistency::not_equal(Self, Self) -> Bool
@@ -116,17 +119,19 @@ pub fn EnvelopeDecoder::clear(Self) -> Unit
 pub fn EnvelopeDecoder::feed(Self, @framing.Frame) -> Array[MessageEnvelope] raise @codec.CodecError
 pub fn EnvelopeDecoder::new(max_body? : Int32) -> Self
 
+#derive(Eq, @debug.Debug)
 pub(all) struct EnvelopeHeader {
   response : Bool
   flags : Int32
   stream : Int32
   opcode : Int32
   length : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn EnvelopeHeader::equal(Self, Self) -> Bool
 pub fn EnvelopeHeader::not_equal(Self, Self) -> Bool
 pub fn EnvelopeHeader::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) enum ErrorDetail {
   Other(Bytes)
   Unavailable(Int32, Int32, Int32)
@@ -138,77 +143,86 @@ pub(all) enum ErrorDetail {
   CasWriteUnknown(Int32, Int32, Int32)
   AlreadyExists(String, String)
   Unprepared(Bytes)
-} derive(@debug.Debug)
+}
 pub fn ErrorDetail::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum EventKind {
   TopologyChange
   StatusChange
   SchemaChange
-} derive(Eq, @debug.Debug)
+}
 pub fn EventKind::equal(Self, Self) -> Bool
 pub fn EventKind::not_equal(Self, Self) -> Bool
 pub fn EventKind::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct FailureReason {
   endpoint : Bytes
   code : Int32
-} derive(@debug.Debug)
+}
 pub fn FailureReason::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct InetEndpoint {
   address : Bytes
   port : Int32
-} derive(Eq, @debug.Debug)
+}
 pub fn InetEndpoint::equal(Self, Self) -> Bool
 pub fn InetEndpoint::not_equal(Self, Self) -> Bool
 pub fn InetEndpoint::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) struct MessageEnvelope {
   header : EnvelopeHeader
   body : Bytes
-} derive(Eq, @debug.Debug)
+}
 pub fn MessageEnvelope::equal(Self, Self) -> Bool
 pub fn MessageEnvelope::not_equal(Self, Self) -> Bool
 pub fn MessageEnvelope::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct MessagePayload {
   tracing_id : Bytes?
   warnings : Array[String]
   custom_payload : Map[String, Bytes?]
   message : Bytes
-} derive(@debug.Debug)
+}
 pub fn MessagePayload::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct Metadata {
   columns : Array[Column]
   paging_state : Bytes?
   new_metadata_id : Bytes?
-} derive(@debug.Debug)
+}
 pub fn Metadata::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct Page {
   columns : Array[Column]
   rows : Array[Array[@types.Value]]
   paging_state : Bytes?
   new_metadata_id : Bytes?
   // private fields
-} derive(@debug.Debug)
+}
 pub fn Page::columns_snapshot(Self) -> Array[Column]
 pub fn Page::get(Self, Int32, String) -> @types.Value raise @codec.CodecError
 pub fn Page::new(Array[Column], Array[Array[@types.Value]], paging_state? : Bytes?, new_metadata_id? : Bytes?) -> Self raise @codec.CodecError
 pub fn Page::row(Self, Int32) -> Row raise RowError
 pub fn Page::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct PreparedStatement {
   id : Bytes
   result_metadata_id : Bytes
   parameters : Array[Column]
   partition_key_indices : Array[Int32]
   result_columns : Array[Column]
-} derive(@debug.Debug)
+}
 pub fn PreparedStatement::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct QueryOptions {
   consistency : Consistency
   page_size : Int32?
@@ -220,27 +234,30 @@ pub(all) struct QueryOptions {
   value_names : Array[String]?
   skip_metadata : Bool
   request_options : RequestOptions?
-} derive(@debug.Debug)
+}
 pub fn QueryOptions::new(consistency? : Consistency, page_size? : Int32, paging_state? : Bytes, serial_consistency? : Consistency, timestamp? : Int64, keyspace? : String, now_in_seconds? : Int32, value_names? : Array[String], skip_metadata? : Bool, request_options? : RequestOptions) -> Self
 pub fn QueryOptions::snapshot(Self) -> Self
 pub fn QueryOptions::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct Request {
   opcode : Int32
   body : Bytes
   flags : Int32
-} derive(@debug.Debug)
+}
 pub fn Request::to_repr(Self) -> @debug.Repr
 pub fn Request::with_options(Self, RequestOptions) -> Self raise @codec.CodecError
 
+#derive(@debug.Debug)
 pub(all) struct RequestOptions {
   tracing : Bool
   custom_payload : Map[String, Bytes?]
-} derive(@debug.Debug)
+}
 pub fn RequestOptions::new(tracing? : Bool, custom_payload? : Map[String, Bytes?]) -> Self
 pub fn RequestOptions::snapshot(Self) -> Self
 pub fn RequestOptions::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) enum Response {
   Ready
   Authenticate(String)
@@ -250,22 +267,24 @@ pub(all) enum Response {
   Result(ResultSet)
   Failure(ServerError)
   Event(ServerEvent)
-} derive(@debug.Debug)
+}
 pub fn Response::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) enum ResultSet {
   Void
   Rows(Page)
   SetKeyspace(String)
   Prepared(PreparedStatement)
   SchemaChanged(SchemaChange)
-} derive(@debug.Debug)
+}
 pub fn ResultSet::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub struct Row {
   schema : ColumnIndex
   values : Array[@types.Value]
-} derive(@debug.Debug)
+}
 pub fn Row::boolean(Self, String) -> Bool raise RowError
 pub fn Row::bytes(Self, String) -> Bytes raise RowError
 pub fn Row::columns_snapshot(Self) -> Array[Column]
@@ -292,64 +311,71 @@ pub fn Row::value(Self, String) -> @types.Value raise RowError
 pub fn Row::value_at(Self, Int32) -> @types.Value raise RowError
 pub fn Row::varint(Self, String) -> @types.CqlVarInt raise RowError
 
+#derive(@debug.Debug)
 pub(all) struct SchemaChange {
   change : String
   target : String
   keyspace : String
   name : String?
   arguments : Array[String]
-} derive(@debug.Debug)
+}
 pub fn SchemaChange::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SchemaChangeKind {
   Created
   Updated
   Dropped
-} derive(Eq, @debug.Debug)
+}
 pub fn SchemaChangeKind::equal(Self, Self) -> Bool
 pub fn SchemaChangeKind::not_equal(Self, Self) -> Bool
 pub fn SchemaChangeKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum SchemaTarget {
   Keyspace(String)
   Table(String, String)
   Type(String, String)
   Function(String, String, Array[String])
   Aggregate(String, String, Array[String])
-} derive(Eq, @debug.Debug)
+}
 pub fn SchemaTarget::equal(Self, Self) -> Bool
 pub fn SchemaTarget::not_equal(Self, Self) -> Bool
 pub fn SchemaTarget::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug)
 pub(all) struct ServerError {
   code : Int32
   message : String
   detail : ErrorDetail
-} derive(@debug.Debug)
+}
 pub fn ServerError::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum ServerEvent {
   Topology(TopologyChangeKind, InetEndpoint)
   Status(StatusChangeKind, InetEndpoint)
   Schema(SchemaChangeKind, SchemaTarget)
-} derive(Eq, @debug.Debug)
+}
 pub fn ServerEvent::equal(Self, Self) -> Bool
 pub fn ServerEvent::not_equal(Self, Self) -> Bool
 pub fn ServerEvent::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum StatusChangeKind {
   Up
   Down
-} derive(Eq, @debug.Debug)
+}
 pub fn StatusChangeKind::equal(Self, Self) -> Bool
 pub fn StatusChangeKind::not_equal(Self, Self) -> Bool
 pub fn StatusChangeKind::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
 pub(all) enum TopologyChangeKind {
   NewNode
   RemovedNode
   MovedNode
-} derive(Eq, @debug.Debug)
+}
 pub fn TopologyChangeKind::equal(Self, Self) -> Bool
 pub fn TopologyChangeKind::not_equal(Self, Self) -> Bool
 pub fn TopologyChangeKind::to_repr(Self) -> @debug.Repr

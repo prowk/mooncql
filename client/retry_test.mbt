@@ -455,7 +455,7 @@ async test "non simple write failures remain terminal even with explicit idempot
             assert_true(
               failures[0].error
               is @client.Server(
-                { detail: WriteTimeout(_, _, _, actual, _), .. }
+                { detail: WriteTimeout(_, _, _, actual, _), .. },
               ) &&
               actual == kind,
             )

@@ -1,11 +1,12 @@
 ///|
+#derive(@debug.Debug)
 pub(all) struct PreparedStatement {
   id : Bytes
   result_metadata_id : Bytes
   parameters : Array[Column]
   partition_key_indices : Array[Int32]
   result_columns : Array[Column]
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend PreparedStatement with @debug.Debug::{to_repr}

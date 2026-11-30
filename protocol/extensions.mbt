@@ -1,8 +1,9 @@
 ///|
+#derive(@debug.Debug)
 pub(all) struct RequestOptions {
   tracing : Bool
   custom_payload : Map[String, Bytes?]
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend RequestOptions with @debug.Debug::{to_repr}

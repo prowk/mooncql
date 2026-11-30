@@ -1,9 +1,10 @@
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum EventKind {
   TopologyChange
   StatusChange
   SchemaChange
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend EventKind with Eq::{equal, not_equal}
@@ -12,11 +13,12 @@ pub extend EventKind with Eq::{equal, not_equal}
 pub extend EventKind with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum TopologyChangeKind {
   NewNode
   RemovedNode
   MovedNode
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend TopologyChangeKind with Eq::{equal, not_equal}
@@ -25,10 +27,11 @@ pub extend TopologyChangeKind with Eq::{equal, not_equal}
 pub extend TopologyChangeKind with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum StatusChangeKind {
   Up
   Down
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend StatusChangeKind with Eq::{equal, not_equal}
@@ -37,11 +40,12 @@ pub extend StatusChangeKind with Eq::{equal, not_equal}
 pub extend StatusChangeKind with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum SchemaChangeKind {
   Created
   Updated
   Dropped
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend SchemaChangeKind with Eq::{equal, not_equal}
@@ -50,13 +54,14 @@ pub extend SchemaChangeKind with Eq::{equal, not_equal}
 pub extend SchemaChangeKind with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum SchemaTarget {
   Keyspace(String)
   Table(String, String)
   Type(String, String)
   Function(String, String, Array[String])
   Aggregate(String, String, Array[String])
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend SchemaTarget with Eq::{equal, not_equal}
@@ -65,10 +70,11 @@ pub extend SchemaTarget with Eq::{equal, not_equal}
 pub extend SchemaTarget with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) struct InetEndpoint {
   address : Bytes
   port : Int32
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend InetEndpoint with Eq::{equal, not_equal}
@@ -77,11 +83,12 @@ pub extend InetEndpoint with Eq::{equal, not_equal}
 pub extend InetEndpoint with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub(all) enum ServerEvent {
   Topology(TopologyChangeKind, InetEndpoint)
   Status(StatusChangeKind, InetEndpoint)
   Schema(SchemaChangeKind, SchemaTarget)
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend ServerEvent with Eq::{equal, not_equal}

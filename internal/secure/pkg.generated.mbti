@@ -4,19 +4,22 @@ package "prowk/mooncql/internal/secure"
 import {
   "moonbitlang/async/io",
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
 }
 
 // Values
 
 // Errors
-pub suberror ConnectionClosed derive(ToJson, @debug.Debug)
-pub fn ConnectionClosed::to_json(Self) -> Json
+#derive(@debug.Debug, @json.ToJson)
+pub suberror ConnectionClosed
+pub fn ConnectionClosed::to_json(Self) -> @json.Json
 pub fn ConnectionClosed::to_repr(Self) -> @debug.Repr
 
+#derive(@debug.Debug, @json.ToJson)
 pub suberror TlsError {
   TlsError(String)
-} derive(ToJson, @debug.Debug)
-pub fn TlsError::to_json(Self) -> Json
+}
+pub fn TlsError::to_json(Self) -> @json.Json
 pub fn TlsError::to_repr(Self) -> @debug.Repr
 
 // Types and methods

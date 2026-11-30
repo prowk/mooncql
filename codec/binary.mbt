@@ -1,7 +1,8 @@
 ///|
+#derive(@debug.Debug)
 pub(all) suberror CodecError {
   CodecError(String)
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend CodecError with @debug.Debug::{to_repr}
@@ -116,7 +117,7 @@ pub fn Writer::new() -> Writer {
 
 ///|
 pub fn Writer::raw(self : Writer, value : Bytes) -> Unit {
-  self.buffer.write_bytes(value)
+  self.buffer.write_bytesview(value)
 }
 
 ///|

@@ -54,6 +54,22 @@ class APIContractTest(unittest.TestCase):
         new = 'pub fn read(@custom.Int32) -> @custom.UInt32\n'
         self.assertNotEqual(declarations(old), declarations(new))
 
+    def test_rc_derive_attributes_preserve_traits_and_detect_removal(self):
+        old = ('pub(all) struct Value {\n  item : Int\n} derive(ToJson, @debug.Debug)\n\n'
+               'pub suberror Failure derive(@debug.Debug)\n')
+        new = ('import { "moonbitlang/core/json", }\n#derive(@debug.Debug, @json.ToJson)\n'
+               'pub(all) struct Value {\n  item : Int32\n}\n\n'
+               '#derive(@debug.Debug)\npub suberror Failure\n')
+        self.assertEqual(declarations(old), declarations(new))
+        self.assertNotEqual(declarations(old), declarations(new.replace('@debug.Debug, @json.ToJson', '@debug.Debug')))
+
+    def test_standard_json_aliases_preserve_types_but_not_custom_types(self):
+        old = 'pub fn encode(Json) -> Json\npub impl ToJson for Value\n'
+        new = ('import { "moonbitlang/core/json", }\n'
+               'pub fn encode(@json.Json) -> @json.Json\npub impl @json.ToJson for Value\n')
+        self.assertEqual(declarations(old), declarations(new))
+        self.assertNotEqual(declarations(old), declarations(new.replace('@json.Json', '@custom.Json')))
+
 
 if __name__ == '__main__':
     unittest.main()

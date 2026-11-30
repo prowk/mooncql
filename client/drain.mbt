@@ -1,17 +1,19 @@
 ///|
 /// 排空是新增生命周期；独立错误不扩展稳定版 DriverError 的封闭分支。
-pub suberror Draining derive(@debug.Debug)
+#derive(@debug.Debug)
+pub suberror Draining
 
 ///|
 pub extend Draining with @debug.Debug::{to_repr}
 
 ///|
 /// 排空只表示已接受操作全部结束，不表示每个业务操作均执行成功。
+#derive(Eq, @debug.Debug)
 pub(all) enum DrainOutcome {
   Drained
   DeadlineReached(Int32)
   Interrupted(Int32)
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend DrainOutcome with Eq::{equal, not_equal}

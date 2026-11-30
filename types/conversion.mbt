@@ -1,15 +1,17 @@
 ///|
+#derive(@debug.Debug)
 pub(all) suberror ConversionError {
   ConversionError(String)
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend ConversionError with @debug.Debug::{to_repr}
 
 ///|
+#derive(Eq, @debug.Debug)
 pub struct CqlUuid {
   bytes : Bytes
-} derive(Eq, @debug.Debug)
+}
 
 ///|
 pub extend CqlUuid with Eq::{equal, not_equal}
@@ -84,9 +86,10 @@ fn pad(text : String, width : Int32) -> String {
 }
 
 ///|
+#derive(@debug.Debug)
 pub struct CqlVarInt {
   bytes : Bytes
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend CqlVarInt with @debug.Debug::{to_repr}
@@ -257,10 +260,11 @@ pub fn CqlVarInt::to_decimal_string(
 }
 
 ///|
+#derive(@debug.Debug)
 pub struct CqlDecimal {
   scale : Int32
   unscaled : CqlVarInt
-} derive(@debug.Debug)
+}
 
 ///|
 pub extend CqlDecimal with @debug.Debug::{to_repr}

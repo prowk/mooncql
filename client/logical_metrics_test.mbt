@@ -66,7 +66,7 @@ async test "one accepted logical query counts both retry RPCs while raw ERROR re
         events.any(event => {
           event
           is OperationFinished(
-            { kind: RequestOperation, outcome: ServerError(0x1001), .. }
+            { kind: RequestOperation, outcome: ServerError(0x1001), .. },
           )
         }),
       )
